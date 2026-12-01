@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>공부할 때 듣는 음악 | RANI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f5f3ee;
+      color: #252e2b;
+      font-family: "맑은 고딕", Arial, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    button, select { cursor: pointer; }
+    button, input, select, textarea { border: 1px solid #b7beb5; border-radius: 5px; }
+    input, select, textarea { padding: 9px 11px; background: white; color: #252e2b; }
+    /* 검색창과 선택창의 브라우저 기본 높이 차이를 맞춥니다. */
+    input, select {
+      display: block;
+      height: 46px;
+      min-width: 0;
+      line-height: normal;
+    }
+    button { padding: 8px 14px; background: #fff; color: #30483b; }
+    button:hover { background: #eef2ec; }
+    a:focus-visible, button:focus-visible, input:focus-visible,
+    select:focus-visible, textarea:focus-visible { outline: 2px solid #345e49; outline-offset: 3px; }
+    #page-wrapper { max-width: 1060px; margin: 32px auto; padding: 0 26px; }
+    #main-header { padding: 20px 0 26px; }
+    #main-header h1 { font-size: 32px; letter-spacing: -1px; margin: 0 0 7px; }
+    #main-header p { margin: 0; color: #59665c; }
+    #main-navigation { border-top: 1px solid #bac3b7; border-bottom: 1px solid #bac3b7; }
+    .outer-menu, .inner-menu { list-style: none; margin: 0; padding: 0; }
+    .menu-item { position: relative; display: inline-block; }
+    .menu-title { display: block; padding: 13px 22px; text-decoration: none; }
+    .menu-title:hover, .inner-menu a:hover { background: #e6ebe1; }
+    .inner-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 180px;
+      z-index: 2;
+      background: white;
+      border: 1px solid #bac3b7;
+      box-shadow: 0 6px 18px #00000012;
+    }
+    .inner-menu a { display: block; padding: 10px 16px; text-decoration: none; }
+    .menu-item:focus-within .inner-menu,
+    .menu-item.menu-open .inner-menu { display: block; }
+    #content { display: flex; gap: 32px; padding-top: 32px; align-items: flex-start; }
+    #main-section { flex: 1; min-width: 0; }
+    #main-aside { width: 280px; flex-shrink: 0; }
+    h2 { font-size: 21px; margin: 0 0 18px; }
+    .filter-panel { padding: 20px; background: #e8ede3; border-radius: 8px; }
+    .filter-row { display: flex; gap: 12px; }
+    .field { flex: 1; min-width: 0; }
+    label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: bold; }
+    .field input, .field select { width: 100%; margin: 0; }
+    #result-count { font-size: 13px; color: #53614f; margin: 12px 0 0; }
+    #song-list { list-style: none; padding: 0; margin: 20px 0 0; }
+    .song-item { padding: 24px; margin-bottom: 14px; background: white; border: 1px solid #d7ddcf; border-radius: 8px; }
+    .song-title { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+    .song-artist { margin: 4px 0 12px; color: #5b665d; font-size: 14px; }
+    .song-note { margin: 0 0 18px; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .song-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .song-mood { color: #4f664b; font-size: 13px; }
+    .favorite-button.selected { background: #345940; color: white; border-color: #345940; }
+    #no-results { padding: 28px 12px; text-align: center; color: #59665c; }
+    .aside-panel { border-top: 2px solid #52694c; padding-top: 17px; margin-bottom: 30px; }
+    .aside-panel h2 { font-size: 18px; margin-bottom: 10px; }
+    .favorite-total { margin: 0; font-size: 16px; }
+    #favorite-count { font-size: 28px; color: #345940; }
+    .aside-panel p { color: #59665c; font-size: 14px; }
+    #recommend-form input, #recommend-form select, #recommend-form textarea { width: 100%; margin-bottom: 12px; }
+    #recommend-form textarea { resize: vertical; min-height: 100px; }
+    #recommend-form button { width: 100%; background: #345940; color: white; }
+    #form-message { min-height: 24px; margin: 10px 0 0; font-size: 13px; color: #38552c; }
+    #form-message.error { color: #a22f25; }
+    #main-footer { border-top: 1px solid #bac3b7; padding: 20px 0 28px; margin-top: 32px; font-size: 13px; color: #59665c; }
+    #main-footer p { margin: 4px 0; }
+    @media screen and (max-width: 760px) {
+      #page-wrapper { margin: 12px auto; padding: 0 18px; }
+      #main-header h1 { font-size: 27px; }
+      #content { flex-direction: column; gap: 24px; }
+      #main-section, #main-aside { width: 100%; }
+      .menu-title { padding: 12px 14px; }
+      .song-item { padding: 20px; }
+    }
+    @media screen and (max-width: 420px) {
+      .filter-row { flex-direction: column; }
+      .menu-title { padding: 12px 10px; }
+    }
+  </style>
+  <!-- 수업에서 사용한 jQuery입니다. 인터넷 연결이 필요합니다. -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+</head>
+<body id="top">
+  <div id="page-wrapper">
+    <header id="main-header">
+      <h1>공부할 때 듣는 음악</h1>
+      <p>지금 공부하는 분위기에 맞는 곡을 찾고 추천해 보세요.</p>
+    </header>
+
+    <nav id="main-navigation" aria-label="주요 메뉴">
+      <ul class="outer-menu">
+        <li class="menu-item">
+          <a class="menu-title" href="#songs">음악 찾기</a>
+          <ul class="inner-menu">
+            <li><a href="#song-search">곡명 검색</a></li>
+            <li><a href="#mood-filter">분위기별 분류</a></li>
+          </ul>
+        </li>
+        <li class="menu-item">
+          <a class="menu-title" href="#recommend">추천하기</a>
+          <ul class="inner-menu">
+            <li><a href="#recommend">추천 글 등록</a></li>
+            <li><a href="#favorites">내 찜 개수</a></li>
+          </ul>
+        </li>
+        <li class="menu-item">
+          <a class="menu-title" href="../index.html">수업 목차</a>
+          <ul class="inner-menu">
+            <li><a href="../index.html#chapters">수업 실습</a></li>
+            <li><a href="../index.html#assignments">과제 목록</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <main id="content">
+      <section id="main-section" aria-labelledby="songs">
+        <div class="filter-panel">
+          <h2 id="songs">오늘의 공부 음악</h2>
+          <div class="filter-row">
+            <div class="field">
+              <label for="song-search">곡명 검색</label>
+              <input id="song-search" type="search" placeholder="예: 별빛">
+            </div>
+            <div class="field">
+              <label for="mood-filter">분위기</label>
+              <select id="mood-filter">
+                <option value="all">전체</option>
+                <option value="calm">차분함</option>
+                <option value="focus">집중</option>
+                <option value="refresh">기분 전환</option>
+              </select>
+            </div>
+          </div>
+          <p id="result-count" role="status"></p>
+        </div>
+
+        <!-- 기능을 확인하기 위한 가상의 곡입니다. -->
+        <ul id="song-list">
+          <li class="song-item" data-mood="calm">
+            <h3 class="song-title">별빛 도서관</h3>
+            <p class="song-artist">새벽 피아노</p>
+            <p class="song-note">차분한 피아노 소리를 들으며 읽기 좋은 곡입니다.</p>
+            <div class="song-bottom"><span class="song-mood">차분함</span><button class="favorite-button" type="button" aria-pressed="false" aria-label="별빛 도서관 찜하기">찜하기</button></div>
+          </li>
+          <li class="song-item" data-mood="focus">
+            <h3 class="song-title">조용한 책상</h3>
+            <p class="song-artist">오후의 리듬</p>
+            <p class="song-note">일정한 리듬으로 긴 과제를 할 때 추천합니다.</p>
+            <div class="song-bottom"><span class="song-mood">집중</span><button class="favorite-button" type="button" aria-pressed="false" aria-label="조용한 책상 찜하기">찜하기</button></div>
+          </li>
+          <li class="song-item" data-mood="refresh">
+            <h3 class="song-title">산책하는 오후</h3>
+            <p class="song-artist">작은 바람</p>
+            <p class="song-note">공부 중 잠깐 기분을 바꾸고 싶을 때 듣는 곡입니다.</p>
+            <div class="song-bottom"><span class="song-mood">기분 전환</span><button class="favorite-button" type="button" aria-pressed="false" aria-label="산책하는 오후 찜하기">찜하기</button></div>
+          </li>
+          <li class="song-item" data-mood="focus">
+            <h3 class="song-title">별빛 아래 집중</h3>
+            <p class="song-artist">밤의 노트</p>
+            <p class="song-note">가사 없는 잔잔한 소리로 공부에 집중하고 싶을 때 추천합니다.</p>
+            <div class="song-bottom"><span class="song-mood">집중</span><button class="favorite-button" type="button" aria-pressed="false" aria-label="별빛 아래 집중 찜하기">찜하기</button></div>
+          </li>
+        </ul>
+        <p id="no-results" hidden>검색 결과가 없습니다. 검색어나 분위기를 바꿔 보세요.</p>
+      </section>
+
+      <aside id="main-aside">
+        <section class="aside-panel" id="favorites">
+          <h2>내가 찜한 음악</h2>
+          <div class="favorite-total"><strong id="favorite-count" role="status">0</strong> 곡</div>
+          <p>같은 버튼을 다시 누르면 찜이 해제됩니다.</p>
+        </section>
+        <section class="aside-panel" id="recommend">
+          <h2>음악 추천하기</h2>
+          <form id="recommend-form" novalidate>
+            <label for="new-title">곡명 (2~60자)</label>
+            <input id="new-title" name="title" type="text" maxlength="60" required>
+            <label for="new-artist">아티스트 (1~40자)</label>
+            <input id="new-artist" name="artist" type="text" maxlength="40" required>
+            <label for="new-mood">분위기</label>
+            <select id="new-mood" name="mood" required>
+              <option value="">선택해 주세요</option>
+              <option value="calm">차분함</option>
+              <option value="focus">집중</option>
+              <option value="refresh">기분 전환</option>
+            </select>
+            <label for="new-note">추천 이유 (5~200자)</label>
+            <textarea id="new-note" name="note" maxlength="200" required></textarea>
+            <button type="submit">추천 글 등록</button>
+            <p id="form-message" role="status"></p>
+          </form>
+          <p>찜과 등록한 글은 이 화면에서만 유지되며, 새로고침하면 초기화됩니다.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer id="main-footer">
+      <p>2026101157 안승호 · jQuery 개인 창작 과제</p>
+      <p>기본 목록은 기능 확인을 위한 가상의 곡입니다.</p>
+      <p><a href="../index.html">수업 및 과제 목차</a> · <a href="#top">맨 위로</a></p>
+    </footer>
+  </div>
+
+  <script>
+    $(document).ready(function () {
+      // 기존 드롭다운: .menu-item에 마우스를 올리면 그 안의 하위 메뉴를 표시합니다.
+      $(".menu-item").hover(function () {
+        $(this).addClass("menu-open");
+      }, function () {
+        $(this).removeClass("menu-open");
+      });
+
+      // 검색어와 분위기를 함께 검사합니다. 공백 검색어는 전체 곡명과 일치합니다.
+      function filterSongs() {
+        var keyword = $("#song-search").val().trim().toLowerCase();
+        var mood = $("#mood-filter").val();
+        var count = 0;
+
+        $(".song-item").each(function () {
+          var title = $(this).find(".song-title").text().toLowerCase();
+          var matchesTitle = title.indexOf(keyword) !== -1;
+          var matchesMood = mood === "all" || $(this).attr("data-mood") === mood;
+          var visible = matchesTitle && matchesMood;
+          $(this).toggle(visible);
+          if (visible) {
+            count++;
+          }
+        });
+
+        $("#result-count").text(count + "곡 표시 / 전체 " + $(".song-item").length + "곡");
+        $("#no-results").prop("hidden", count !== 0);
+      }
+
+      // 이벤트 1 — input: #song-search에 입력하거나 지우면 곡 목록과 결과 수를 갱신합니다.
+      // 확인: '별빛' 입력 → 2곡, 검색어 삭제 → 전체 4곡 (분위기가 전체일 때).
+      $("#song-search").on("input", function () {
+        filterSongs();
+      });
+
+      // 이벤트 2 — change: #mood-filter에서 고른 분위기와 검색어에 모두 맞는 곡을 표시합니다.
+      // 확인: '별빛' 검색 후 '집중' 선택 → 1곡, '기분 전환' 선택 → 결과 없음.
+      $("#mood-filter").on("change", function () {
+        filterSongs();
+      });
+
+      // 이벤트 3 — click: 동적으로 등록된 곡도 처리하도록 #song-list에 위임합니다.
+      // 확인: 같은 찜 버튼을 두 번 클릭 → 0 → 1 → 0. 검색해도 찜 상태는 유지됩니다.
+      $("#song-list").on("click", ".favorite-button", function () {
+        $(this).toggleClass("selected");
+        var selected = $(this).hasClass("selected");
+        var title = $(this).closest(".song-item").find(".song-title").text();
+        var label = selected ? "찜 해제" : "찜하기";
+        $(this).text(label).attr("aria-pressed", String(selected));
+        $(this).attr("aria-label", title + " " + label);
+        $("#favorite-count").text($(".favorite-button.selected").length);
+      });
+
+      // 이벤트 4 — submit: 입력 검사 후 .text()로 등록하여 태그도 글자로 표시합니다.
+      // 확인: 빈 값, 공백, 짧은 추천 이유는 등록 불가. 정상 등록 후 검색·분류·찜을 확인하세요.
+      $("#recommend-form").on("submit", function (event) {
+        event.preventDefault();
+        var title = $("#new-title").val().trim();
+        var artist = $("#new-artist").val().trim();
+        var mood = $("#new-mood").val();
+        var note = $("#new-note").val().trim();
+        var moodNames = { calm: "차분함", focus: "집중", refresh: "기분 전환" };
+        var message = $("#form-message");
+
+        message.removeClass("error").text("");
+        if (title.length < 2 || title.length > 60) {
+          message.addClass("error").text("곡명을 2~60자로 입력해 주세요.");
+          $("#new-title").focus();
+          return;
+        }
+        if (artist.length < 1 || artist.length > 40) {
+          message.addClass("error").text("아티스트를 1~40자로 입력해 주세요.");
+          $("#new-artist").focus();
+          return;
+        }
+        if (mood !== "calm" && mood !== "focus" && mood !== "refresh") {
+          message.addClass("error").text("분위기를 선택해 주세요.");
+          $("#new-mood").focus();
+          return;
+        }
+        if (note.length < 5 || note.length > 200) {
+          message.addClass("error").text("추천 이유를 5~200자로 입력해 주세요.");
+          $("#new-note").focus();
+          return;
+        }
+
+        var item = $("<li>").addClass("song-item").attr("data-mood", mood);
+        $("<h3>").addClass("song-title").text(title).appendTo(item);
+        $("<p>").addClass("song-artist").text(artist).appendTo(item);
+        $("<p>").addClass("song-note").text(note).appendTo(item);
+        var bottom = $("<div>").addClass("song-bottom").appendTo(item);
+        $("<span>").addClass("song-mood").text(moodNames[mood]).appendTo(bottom);
+        $("<button>").addClass("favorite-button")
+          .attr({ type: "button", "aria-pressed": "false", "aria-label": title + " 찜하기" })
+          .text("찜하기").appendTo(bottom);
+        $("#song-list").prepend(item);
+
+        // 새 글이 현재 검색 조건에 가려지지 않도록 필터를 초기화합니다.
+        $("#song-search").val("");
+        $("#mood-filter").val("all");
+        this.reset();
+        filterSongs();
+        message.text("추천 글을 등록했습니다. 목록 맨 위에서 확인해 주세요.");
+      });
+
+      filterSongs();
+    });
+  </script>
+</body>
+</html>
